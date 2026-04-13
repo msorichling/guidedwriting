@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Master Class - B1+</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #1e3c72;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --light: #f0f4f8;
+            --dark: #2c3e50;
+            --review: #f39c12; 
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--light);
+        }
+
+        header {
+            background: linear-gradient(135deg, #e67e22 0%, #f39c12 100%);
+            color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .back-btn:hover { background: white; color: var(--review); }
+
+        .section-box {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border-top: 5px solid var(--review);
+        }
+
+        h2 { color: var(--dark); margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        h3 { color: var(--review); margin-bottom: 10px; }
+
+        /* 1. PHRASE BANK */
+        .phrase-bank { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .phrase-cat { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e1e8ed; }
+        .phrase-cat ul { padding-left: 20px; margin: 0; font-size: 0.95rem; }
+        .phrase-cat strong { color: var(--primary); display: block; margin-bottom: 5px; }
+
+        /* 2. ADJECTIVE SORTER */
+        .sorter-container { display: flex; gap: 20px; margin-top: 15px; flex-wrap: wrap; }
+        .drop-zone { flex: 1; min-width: 250px; min-height: 150px; background: #fafafa; border: 2px dashed #cbd5e1; border-radius: 10px; padding: 15px; }
+        .drop-zone.over { border-color: var(--review); background: #fffdf5; }
+        .word-pool { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; padding: 15px; background: #fff; border-radius: 8px; border: 1px solid #e1e8ed; }
+        .word-chip { background: var(--primary); color: white; padding: 5px 12px; border-radius: 20px; cursor: grab; font-size: 0.9rem; user-select: none; }
+
+        /* 3. STAR RATING SENTENCE BUILDER */
+        .stars { font-size: 2.5rem; cursor: pointer; color: #ccc; margin-bottom: 10px; }
+        .stars span { transition: color 0.2s; }
+        .stars span:hover, .stars span.active { color: var(--review); }
+        .word-scramble { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; min-height: 50px; }
+        .word-card { background: #e1e8ed; padding: 8px 15px; border-radius: 5px; cursor: pointer; user-select: none; font-weight: 600; }
+        .word-card.used { opacity: 0.3; cursor: default; }
+        .drop-area { border-bottom: 2px dashed var(--review); padding: 10px; min-height: 30px; margin-bottom: 10px; font-weight: 600; color: var(--primary); font-size: 1.1rem; }
+
+        /* 4. SPOT THE ERROR (TYPE TO FIX) */
+        .error-text { background: #fdfdfd; padding: 20px; border: 1px solid #eee; border-radius: 8px; line-height: 2.2; font-size: 1.1rem; }
+        .err { cursor: pointer; border-bottom: 2px dashed var(--danger); transition: 0.3s; padding: 0 3px; color: var(--danger); font-weight: 600; }
+        .err:hover { background-color: #fceeee; }
+        .err.fixed { border-bottom: none; color: var(--success); font-weight: 600; cursor: default; background-color: transparent; }
+        .err-input-inline { width: 120px; padding: 2px 5px; border: 2px solid var(--secondary); border-radius: 4px; font-family: 'Poppins', sans-serif; font-size: 1rem; outline: none; text-align: center; color: var(--primary); font-weight: 600; }
+
+        /* 5. SENTENCE COMBINER */
+        .combiner-item { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e1e8ed; margin-bottom: 15px; }
+        .basic-info { font-size: 0.95rem; color: #7f8c8d; margin-bottom: 8px; font-weight: 600; }
+        select { width: 100%; padding: 10px; border-radius: 6px; border: 2px solid #cbd5e1; outline: none; font-family: 'Poppins', sans-serif; font-size: 0.95rem; }
+        
+        /* 6. EXAM SIMULATION */
+        .exam-prompt { background: #fff3e0; padding: 20px; border-radius: 8px; border-left: 5px solid #e67e22; margin-bottom: 20px; font-size: 1.05rem; }
+        .checklist { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin: 20px 0; }
+        .checklist label { display: block; margin-bottom: 10px; cursor: pointer; font-weight: 500; }
+        .checklist input[type="checkbox"] { margin-right: 10px; transform: scale(1.2); }
+        .solution-box { display: none; margin-top: 20px; background: #eafaf1; border: 2px solid var(--success); padding: 20px; border-radius: 8px; animation: fadeIn 0.5s ease; }
+
+        /* GLOBAL UTILS */
+        .correct { border-color: var(--success) !important; background-color: #eafaf1; }
+        .incorrect { border-color: var(--danger) !important; background-color: #fceeee; }
+        .btn-check { padding: 10px 25px; background: var(--review); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; margin-top: 10px; transition: 0.2s; }
+        .btn-check:hover { background: #d68910; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1 style="margin: 0;">Online Review Master Class</h1>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">Complete all 6 steps to become a Guided Writing Expert.</p>
+        </div>
+        <a href="index.html" class="back-btn">⬅ Back to Hub</a>
+    </header>
+
+    <div class="section-box">
+        <h2>1. Review Phrase Bank</h2>
+        <p>Use these professional B1+ phrases in your text to sound more like a native speaker.</p>
+        <div class="phrase-bank">
+            <div class="phrase-cat">
+                <strong>Introduction</strong>
+                <ul>
+                    <li>I've recently bought...</li>
+                    <li>I was looking forward to trying...</li>
+                    <li>The reason why I bought it was...</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Pros (Positive)</strong>
+                <ul>
+                    <li>I was pleasantly surprised by...</li>
+                    <li>One of the best features is...</li>
+                    <li>It is worth every cent.</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Cons (Negative)</strong>
+                <ul>
+                    <li>Unfortunately, it did not meet my expectations.</li>
+                    <li>A major drawback is...</li>
+                    <li>It was a complete waste of money.</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Recommendation</strong>
+                <ul>
+                    <li>I would highly recommend this to...</li>
+                    <li>My advice for others is...</li>
+                    <li>You should think twice before buying...</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2>2. Vocabulary: Positive vs. Negative</h2>
+        <p>A good review uses many descriptive adjectives. Sort these words into the correct boxes by dragging them.</p>
+        
+        <div class="sorter-container">
+            <div class="drop-zone" id="posZone" ondrop="drop(event, 'pos')" ondragover="allowDrop(event)">
+                <h3>👍 Positive Aspects</h3>
+            </div>
+            <div class="drop-zone" id="negZone" ondrop="drop(event, 'neg')" ondragover="allowDrop(event)">
+                <h3>👎 Negative Aspects</h3>
+            </div>
+        </div>
+
+        <div class="word-pool" id="wordPool">
+            <div class="word-chip" draggable="true" ondragstart="drag(event)" id="w1" data-cat="pos">stylish</div>
+            <div class="word-chip" draggable="true" ondragstart="drag(event)" id="w2" data-cat="neg">overpriced</div>
+            <div class="word-chip" draggable="true" ondragstart="drag(event)" id="w3" data-cat="pos">reliable</div>
+            <div class="word-chip" draggable="true" ondragstart="drag(event)" id="w4" data-cat="neg">faulty</div>
+            <div class="word-chip" draggable="true" ondragstart="drag(event)" id="w5" data-cat="pos">high-quality</div>
+            <div class="word-chip" draggable="true" ondragstart="drag(event)" id="w6" data-cat="neg">useless</div>
+            <div class="word-chip" draggable="true" ondragstart="drag(event)" id="w7" data-cat="pos">impressive</div>
+            <div class="word-chip" draggable="true" ondragstart="drag(event)" id="w8" data-cat="neg">disappointing</div>
+        </div>
+        <button class="btn-check" onclick="checkSorter()">Check Vocabulary</button>
+        <div id="sorterFeedback" style="margin-top: 10px; font-weight: 600;"></div>
+    </div>
+
+    <div class="section-box">
+        <h2>3. The "Star Rating" Sentence Builder</h2>
+        <p>Click on the stars (1 = very bad, 5 = excellent). Then click the words in the correct order to build the perfect review sentence.</p>
+        
+        <div class="stars" id="starContainer">
+            <span onclick="loadSentence(1)">★</span>
+            <span onclick="loadSentence(2)">★</span>
+            <span onclick="loadSentence(3)">★</span>
+            <span onclick="loadSentence(4)">★</span>
+            <span onclick="loadSentence(5)">★</span>
+        </div>
+
+        <div id="sentenceGame" style="display:none; background: #fafafa; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
+            <div id="gameHint" style="font-weight:600; margin-bottom:10px; color: var(--dark);"></div>
+            <div class="drop-area" id="dropArea"></div>
+            <div class="word-scramble" id="wordScramble"></div>
+            <button class="btn-check" onclick="checkGameSentence()">Check Sentence</button>
+            <button class="btn-check" style="background:#95a5a6;" onclick="resetGame()">Reset</button>
+            <div id="gameFeedback" style="margin-top:10px; font-weight:600;"></div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2>4. Spot the Error (Teacher Mode)</h2>
+        <p>A student wrote this review, but made 10 typical mistakes. Act as the teacher: <strong>Click on the marked words and type in the correct word!</strong></p>
+        
+        <div class="error-text">
+            I recently <span class="err" onclick="editErr(this, 'bought')">buyed</span> the special edition of Superphone 3. 
+            I <span class="err" onclick="editErr(this, 'waited')">wait</span> for it for two weeks. When it arrived, I was very <span class="err" onclick="editErr(this, 'excited')">excite</span>. 
+            <span class="err" onclick="editErr(this, 'Firstly')">In the first</span>, the design is <span class="err" onclick="editErr(this, 'stylish')">stylisch</span>. 
+            However, I realized some problems. The battery <span class="err" onclick="editErr(this, 'gets')">get</span> very hot when I use it. 
+            Also, I am disappointed <span class="err" onclick="editErr(this, 'with')">from</span> the Bluetooth. 
+            I would not recommend this phone to <span class="err" onclick="editErr(this, 'anyone|anybody')">nobody</span>. 
+            It is a <span class="err" onclick="editErr(this, 'waste of money')">waste money</span>. 
+            I <span class="err" onclick="editErr(this, 'have had')">have</span> a very bad experience.
+        </div>
+        <p id="errorCounter" style="margin-top:10px; font-weight:600; color: var(--primary);">Errors found: 0 / 10</p>
+    </div>
+
+    <div class="section-box">
+        <h2>5. Grammar Boost: Sentence Combiner</h2>
+        <p>Don't write many short sentences. Combine them using "Complex Linking Devices" to get more points in your exam!</p>
+        
+        <div id="combinerList">
+            <div class="combiner-item">
+                <div class="basic-info">Basic: "The design is stylish. The battery is bad."</div>
+                <select data-ans="although">
+                    <option value="">Choose the best structure...</option>
+                    <option value="although">Although the design is stylish, the battery is bad.</option>
+                    <option value="and">The design is stylish and the battery is bad.</option>
+                    <option value="then">The design is stylish, then the battery is bad.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">Basic: "The battery got hot. This caused the phone to split."</div>
+                <select data-ans="which">
+                    <option value="">Choose the best structure...</option>
+                    <option value="so">The battery got hot so the phone split.</option>
+                    <option value="which">The battery got hot, which caused the phone to split.</option>
+                    <option value="but">The battery got hot but the phone split.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">Basic: "The set arrived. The charger was missing."</div>
+                <select data-ans="however">
+                    <option value="">Choose the best structure...</option>
+                    <option value="then">The set arrived then the charger was missing.</option>
+                    <option value="because">The set arrived because the charger was missing.</option>
+                    <option value="however">The set arrived; however, the charger was missing.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">Basic: "I contacted the department. They sent me a new set."</div>
+                <select data-ans="after">
+                    <option value="">Choose the best structure...</option>
+                    <option value="then">I contacted them and then they sent a new set.</option>
+                    <option value="after">After I had contacted the department, they sent me a new set.</option>
+                    <option value="but">I contacted the department but they sent a new set.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">Basic: "The phone is expensive. It does not even have a camera."</div>
+                <select data-ans="notonly">
+                    <option value="">Choose the best structure...</option>
+                    <option value="and">The phone is expensive and has no camera.</option>
+                    <option value="notonly">Not only is the phone expensive, but it also doesn't have a camera.</option>
+                    <option value="because">The phone is expensive because it does not have a camera.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">Basic: "I saw the advertisement. I decided to buy the phone."</div>
+                <select data-ans="participle">
+                    <option value="">Choose the best structure...</option>
+                    <option value="participle">Having seen the advertisement, I decided to buy the phone.</option>
+                    <option value="after">After I saw the ad I bought it.</option>
+                    <option value="so">I saw the advertisement so I decided to buy it.</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn-check" onclick="checkCombiner()">Check Grammar</button>
+        <div id="combinerFeedback" style="margin-top:10px; font-weight:600;"></div>
+    </div>
+
+    <div class="section-box">
+        <h2>6. Final Exam Simulation</h2>
+        <p>Write a complete text on paper. Use the phrases and grammar you have learned in the exercises above.</p>
+        
+        <div class="exam-prompt">
+            <strong>Task: Online Review (Superphone 3)</strong><br>
+            Write a review for a tech website (about 200 words). Include:
+            <ul>
+                <li>Product & reason for buying it</li>
+                <li>Problems you had</li>
+                <li>How you tried to solve them</li>
+                <li>Your final advice</li>
+            </ul>
+        </div>
+        
+        <div class="checklist">
+            <strong>Checklist (Before you check the solution!):</strong>
+            <label><input type="checkbox" id="c1"> 200+ words</label>
+            <label><input type="checkbox" id="c2"> 4 aspects included</label>
+            <label><input type="checkbox" id="c3"> Complex Linking used (e.g. although, however, furthermore)</label>
+            <label><input type="checkbox" id="c4"> Complex Grammar used (e.g. Passive, Relative Clauses)</label>
+        </div>
+        
+        <button class="btn-check" style="background-color: var(--primary);" onclick="revealSolution()">📝 I am finished! Show Model Solution</button>
+        
+        <div class="solution-box" id="solBox">
+            <h3>Possible Solution</h3>
+            <div style="font-style: italic; color: #333;">
+                "I recently bought the special edition of Superphone 3 in red with a black front. I had decided to buy it because it is stylish and it was a special offer. Furthermore, this edition has a dual camera which gives you the opportunity to take high-quality photos.<br><br>
+                Unfortunately, some problems arose. Firstly, the set did not contain the wireless charger as described in the advertisement. Secondly, I very soon realized that the battery got quite hot and swelled, which caused the phone to split. In addition, it had problems when I connected it with my earphones via Bluetooth.<br><br>
+                Of course, I tried to solve the problems. I quickly found the solution for the connecting problem in an online tutorial: you only have to update the operating system regularly. For the other two problems I contacted the complaints department of “Manic Media” and got a new offer. They sent me a new set including the charger and a new battery. As I had to wait for one week, it did not cost anything extra.<br><br>
+                Finally, here is my advice. Only buy this phone if you absolutely want to have the special edition. Then get it from your local electronics supplier because you can complain to them if necessary. But in view of all the trouble I had, I would recommend saving up some money to buy the latest version instead."
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 2. ADJECTIVE SORTER LOGIC ---
+        function allowDrop(ev) { ev.preventDefault(); ev.currentTarget.classList.add('over'); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev, cat) {
+            ev.preventDefault();
+            ev.currentTarget.classList.remove('over');
+            var data = ev.dataTransfer.getData("text");
+            ev.currentTarget.appendChild(document.getElementById(data));
+        }
+
+        function checkSorter() {
+            const posZone = document.getElementById('posZone');
+            const negZone = document.getElementById('negZone');
+            let correct = 0;
+            let total = document.querySelectorAll('.word-chip').length;
+
+            posZone.querySelectorAll('.word-chip').forEach(w => { if(w.dataset.cat === 'pos') correct++; });
+            negZone.querySelectorAll('.word-chip').forEach(w => { if(w.dataset.cat === 'neg') correct++; });
+
+            const fb = document.getElementById('sorterFeedback');
+            fb.innerText = `You sorted ${correct} out of ${total} correctly!`;
+            fb.style.color = correct === total ? "var(--success)" : "var(--danger)";
+        }
+
+        // --- 3. STAR RATING LOGIC ---
+        const sentences = {
+            1: { hint: "1 Star: Build a negative sentence.", target: "It is a complete waste of money", words: ["waste", "money", "of", "complete", "a", "is", "It"] },
+            2: { hint: "2 Stars: Build a disappointed sentence.", target: "I am very disappointed with the quality", words: ["quality", "the", "with", "disappointed", "very", "am", "I"] },
+            3: { hint: "3 Stars: Build a neutral sentence.", target: "The battery life is just okay", words: ["okay", "just", "is", "life", "battery", "The"] },
+            4: { hint: "4 Stars: Build a positive sentence.", target: "The design is quite impressive and stylish", words: ["stylish", "and", "impressive", "quite", "is", "design", "The"] },
+            5: { hint: "5 Stars: Build an excellent sentence.", target: "This device is worth every single cent", words: ["cent", "single", "every", "worth", "is", "device", "This"] }
+        };
+        let currentTarget = "";
+        let currentBuild = [];
+
+        function loadSentence(stars) {
+            document.querySelectorAll('.stars span').forEach((s, i) => s.classList.toggle('active', i < stars));
+            const s = sentences[stars];
+            currentTarget = s.target;
+            currentBuild = [];
+            document.getElementById('sentenceGame').style.display = 'block';
+            document.getElementById('gameFeedback').innerText = "";
+            document.getElementById('gameHint').innerText = s.hint;
+            document.getElementById('dropArea').innerText = "";
+            const pool = document.getElementById('wordScramble');
+            pool.innerHTML = "";
+            s.words.sort(() => Math.random() - 0.5).forEach(w => {
+                const span = document.createElement('div');
+                span.className = 'word-card';
+                span.innerText = w;
+                span.onclick = () => {
+                    if(!span.classList.contains('used')) {
+                        currentBuild.push(w);
+                        span.classList.add('used');
+                        document.getElementById('dropArea').innerText = currentBuild.join(" ");
+                    }
+                };
+                pool.appendChild(span);
+            });
+        }
+
+        function checkGameSentence() {
+            const fb = document.getElementById('gameFeedback');
+            if(document.getElementById('dropArea').innerText === currentTarget) {
+                fb.innerText = "🎉 Correct! Perfect sentence structure.";
+                fb.style.color = "var(--success)";
+            } else {
+                fb.innerText = "❌ Not quite right. Click 'Reset' and try again!";
+                fb.style.color = "var(--danger)";
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('dropArea').innerText = "";
+            currentBuild = [];
+            document.querySelectorAll('.word-card').forEach(c => c.classList.remove('used'));
+            document.getElementById('gameFeedback').innerText = "";
+        }
+
+        // --- 4. SPOT THE ERROR (TYPE TO FIX) LOGIC ---
+        let errorsFound = 0;
+        function editErr(span, correctAnswersString) {
+            if (span.classList.contains('fixed')) return;
+            
+            const originalText = span.innerText;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = originalText;
+            input.className = 'err-input-inline';
+            
+            // On Enter key or when clicking away, verify the input
+            input.onblur = () => verifyErr(input, span, correctAnswersString, originalText);
+            input.onkeypress = (e) => { if(e.key === 'Enter') input.blur(); };
+
+            span.replaceWith(input);
+            input.focus();
+        }
+
+        function verifyErr(input, span, correctAnswersString, oldWord) {
+            const val = input.value.trim().toLowerCase();
+            const correctOptions = correctAnswersString.split('|').map(ans => ans.toLowerCase());
+
+            if(correctOptions.includes(val)) {
+                // Correct answer typed
+                span.innerText = val; // Set to the correct word they typed
+                span.className = 'err fixed';
+                span.onclick = null; // Disable further clicking
+                input.replaceWith(span);
+                
+                errorsFound++;
+                document.getElementById('errorCounter').innerText = `Errors found: ${errorsFound} / 10`;
+                if(errorsFound === 10) document.getElementById('errorCounter').innerText += " - Well done! You corrected all mistakes.";
+            } else {
+                // Wrong answer, revert to span but keep their typed word (or original)
+                span.innerText = input.value || oldWord;
+                span.className = 'err';
+                input.replaceWith(span);
+            }
+        }
+
+        // --- 5. COMBINER LOGIC ---
+        function checkCombiner() {
+            const selects = document.querySelectorAll('#combinerList select');
+            let correct = 0;
+            selects.forEach(s => {
+                if(s.value === s.dataset.ans) { s.className = 'correct'; correct++; }
+                else if(s.value !== "") { s.className = 'incorrect'; }
+            });
+            const fb = document.getElementById('combinerFeedback');
+            fb.innerText = `Grammar Boost: ${correct} / 6 correct.`;
+            fb.style.color = correct === 6 ? "var(--success)" : "var(--danger)";
+        }
+
+        // --- 6. EXAM LOGIC ---
+        function revealSolution() {
+            if(!document.getElementById('c1').checked || !document.getElementById('c2').checked) { 
+                alert("Please write your text first and check at least the first two boxes on the checklist!"); 
+                return; 
+            }
+            document.getElementById('solBox').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

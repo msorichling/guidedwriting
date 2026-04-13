@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Master Class - B1+</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #1e3c72;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --light: #f0f4f8;
+            --dark: #2c3e50;
+            --complaint: #c0392b; 
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--light);
+        }
+
+        header {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .back-btn:hover { background: white; color: var(--complaint); }
+
+        .section-box {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border-top: 5px solid var(--complaint);
+        }
+
+        h2 { color: var(--dark); margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        
+        /* 1. PHRASE BANK */
+        .phrase-bank { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .phrase-cat { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e1e8ed; }
+        .phrase-cat strong { color: var(--complaint); display: block; margin-bottom: 5px; }
+        .phrase-cat ul { padding-left: 20px; margin: 0; font-size: 0.95rem; }
+
+        /* 2. POLITENESS FILTER */
+        .tone-item { background: #fdfdfd; padding: 15px; border-radius: 8px; border: 1px solid #e1e8ed; margin-bottom: 15px; border-left: 4px solid var(--danger); }
+        .tone-item p { margin: 0 0 10px 0; font-weight: 600; color: var(--danger); font-size: 0.95rem; }
+        .tone-options { display: flex; gap: 10px; flex-wrap: wrap; }
+        .tone-btn { flex: 1; min-width: 250px; padding: 12px; border: 2px solid #cbd5e1; border-radius: 6px; background: white; cursor: pointer; transition: 0.3s; font-family: inherit; font-size: 0.95rem; text-align: left; }
+        .tone-btn:hover { border-color: var(--complaint); }
+        .tone-btn.selected-correct { border-color: var(--success); background-color: #eafaf1; font-weight: 600; border-left: 5px solid var(--success); }
+        .tone-btn.selected-wrong { border-color: var(--danger); background-color: #fceeee; opacity: 0.6; }
+
+        /* 3. DEMAND BUILDER */
+        .request-area { background: #fafafa; padding: 20px; border-radius: 8px; margin-top: 15px; border: 1px solid #e1e8ed; }
+        #reqHint { font-weight: 600; margin-bottom: 15px; color: var(--dark); font-size: 1.1rem; text-align: center; }
+        .drop-area { border-bottom: 2px dashed var(--complaint); padding: 10px; min-height: 35px; margin-bottom: 20px; font-weight: 600; color: var(--complaint); font-size: 1.1rem; text-align: center; }
+        .word-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 60px; }
+        .word-chip { background: #e1e8ed; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: 0.2s; user-select: none; }
+        .word-chip:hover { background: #d1d8dd; }
+        .word-chip.used { opacity: 0.3; cursor: default; pointer-events: none; }
+        
+        .req-controls { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        #reqProgress { text-align: center; margin-top: 10px; font-weight: 600; color: #7f8c8d; }
+
+        /* 4. SPOT THE ERROR (TYPE TO FIX) */
+        .error-text { background: #fdfdfd; padding: 20px; border: 1px solid #eee; border-radius: 8px; line-height: 2.2; font-size: 1.1rem; }
+        .err { cursor: pointer; border-bottom: 2px dashed var(--complaint); transition: 0.3s; padding: 0 3px; color: var(--complaint); font-weight: 600; }
+        .err:hover { background-color: #fceeee; }
+        .err.fixed { border-bottom: none; color: var(--success); font-weight: 600; cursor: default; background-color: transparent; }
+        .err-input-inline { width: 140px; padding: 2px 5px; border: 2px solid var(--complaint); border-radius: 4px; font-family: 'Poppins', sans-serif; font-size: 1rem; outline: none; text-align: center; color: var(--dark); font-weight: 600; }
+
+        /* 5. SENTENCE COMBINER */
+        .combiner-item { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e1e8ed; margin-bottom: 15px; }
+        .basic-info { font-size: 0.95rem; color: #7f8c8d; margin-bottom: 8px; font-weight: 600; }
+        select { width: 100%; padding: 10px; border-radius: 6px; border: 2px solid #cbd5e1; outline: none; font-family: 'Poppins', sans-serif; font-size: 0.95rem; }
+
+        /* 6. EXAM SIMULATION */
+        .exam-prompt { background: #fef5f5; padding: 20px; border-radius: 8px; border-left: 5px solid var(--complaint); margin-bottom: 20px; font-size: 1.05rem; }
+        .checklist { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin: 20px 0; }
+        .checklist label { display: block; margin-bottom: 10px; cursor: pointer; font-weight: 500; }
+        .checklist input[type="checkbox"] { margin-right: 10px; transform: scale(1.2); }
+        .solution-box { display: none; margin-top: 20px; background: #eafaf1; border: 2px solid var(--success); padding: 20px; border-radius: 8px; animation: fadeIn 0.5s ease; }
+
+        /* GLOBAL UTILS */
+        .correct { border-color: var(--success) !important; background-color: #eafaf1; }
+        .incorrect { border-color: var(--danger) !important; background-color: #fceeee; }
+        .btn-check { padding: 10px 25px; background: var(--complaint); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 1rem; margin-top: 10px;}
+        .btn-check:hover { background: #a93226; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1 style="margin: 0;">Formal Complaint Master Class</h1>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">Learn how to complain politely and professionally in your B1+ exam.</p>
+        </div>
+        <a href="index.html" class="back-btn">⬅ Back to Hub</a>
+    </header>
+
+    <div class="section-box">
+        <h2>1. The Complaint Phrase Bank</h2>
+        <p>A formal complaint follows strict rules: Use long forms (e.g., "did not" instead of "didn't") and stay polite but firm.</p>
+        <div class="phrase-bank">
+            <div class="phrase-cat">
+                <strong>Stating the Problem</strong>
+                <ul>
+                    <li>I am writing to complain about...</li>
+                    <li>I am writing to express my concern about...</li>
+                    <li>I am afraid I have to complain about...</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Expressing Disappointment</strong>
+                <ul>
+                    <li>As you can imagine, I am extremely upset.</li>
+                    <li>The product did not meet my expectations.</li>
+                    <li>I was very disappointed with the service.</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Demanding Action</strong>
+                <ul>
+                    <li>I must insist on a full refund.</li>
+                    <li>I would be grateful if you could replace...</li>
+                    <li>I expect a prompt reply and an explanation.</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Professional Ending</strong>
+                <ul>
+                    <li>I look forward to hearing from you.</li>
+                    <li>Thank you for your assistance.</li>
+                    <li>Yours faithfully, (if name is unknown)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2>2. The Politeness Filter</h2>
+        <p>Even if you are angry, you must NEVER be rude in a formal letter. <strong>Click the polite and formal B1+ option!</strong></p>
+        
+        <div class="tone-item">
+            <p>Rude: "I want my money back right now!"</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, true)">I must insist on a full refund.</button>
+                <button class="tone-btn" onclick="checkTone(this, false)">Give me back my cash immediately.</button>
+            </div>
+        </div>
+
+        <div class="tone-item">
+            <p>Rude: "Your product is total garbage!"</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, false)">The item you sent me is terrible and broken.</button>
+                <button class="tone-btn" onclick="checkTone(this, true)">Unfortunately, the product was faulty and did not meet my expectations.</button>
+            </div>
+        </div>
+
+        <div class="tone-item">
+            <p>Rude: "Fix this problem or I will be very angry."</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, true)">I would be grateful if you could resolve this issue as soon as possible.</button>
+                <button class="tone-btn" onclick="checkTone(this, false)">You better repair this mistake very fast.</button>
+            </div>
+        </div>
+
+        <div class="tone-item">
+            <p>Rude: "Tell me why this happened!"</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, false)">I want to know your excuse for this.</button>
+                <button class="tone-btn" onclick="checkTone(this, true)">I feel that there must be an explanation for this unacceptable situation.</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2>3. The Polite Demand Builder</h2>
+        <p>Click the words in the correct order to build a polite but very clear demand.</p>
+        
+        <div class="request-area">
+            <div id="reqHint">Goal: Ask them to replace the damaged item.</div>
+            <div class="drop-area" id="reqDrop"></div>
+            <div class="word-pool" id="reqPool">
+                </div>
+            
+            <div id="reqFeedback" style="margin-top:15px; font-weight:600; text-align: center; min-height: 25px;"></div>
+            
+            <div class="req-controls">
+                <button class="btn-check" onclick="checkRequest()">Check Sentence</button>
+                <button class="btn-check" style="background:#7f8c8d;" onclick="resetRequest()">Reset Words</button>
+                <button class="btn-check" style="background:var(--primary);" onclick="nextRequest()">Next Sentence ➔</button>
+            </div>
+            <div id="reqProgress">Sentence 1 of 8</div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2>4. Spot the Error (Teacher Mode)</h2>
+        <p>An angry student wrote this complaint, but forgot the rules (short forms, wrong words). <strong>Click on the red words and type the correct formal word(s)!</strong></p>
+        
+        <div class="error-text">
+            Dear <span class="err" onclick="editErr(this, 'Sir or Madam|Sir/Madam')">Manager</span>,<br><br>
+            I <span class="err" onclick="editErr(this, 'am writing')">write</span> to complain about a backpack I bought last week. 
+            First of all, it <span class="err" onclick="editErr(this, 'did not')">didn't</span> arrive on time. 
+            When I finally opened the box, I was extremely <span class="err" onclick="editErr(this, 'disappointed')">angry</span>. 
+            The zipper was completely <span class="err" onclick="editErr(this, 'broken')">breaked</span>. 
+            <span class="err" onclick="editErr(this, 'Furthermore|Moreover|In addition')">And</span>, the colour was wrong. 
+            I <span class="err" onclick="editErr(this, 'would be grateful')">would be happy</span> if you could send me a new one. 
+            I am returning the damaged <span class="err" onclick="editErr(this, 'goods|item|product')">stuff</span> tomorrow. 
+            I expect a prompt <span class="err" onclick="editErr(this, 'reply|response')">answer</span>.<br><br>
+            Yours <span class="err" onclick="editErr(this, 'faithfully|sincerely')">friendly</span>,<br>
+            Alex
+        </div>
+        <p id="errorCounter" style="margin-top:10px; font-weight:600; color: var(--primary);">Errors found: 0 / 10</p>
+    </div>
+
+    <div class="section-box">
+        <h2>5. Grammar Boost: Sentence Combiner</h2>
+        <p>In complaints, complex grammar shows that you are in control. Combine these sentences for better marks.</p>
+        
+        <div id="combinerList">
+            <div class="combiner-item">
+                <div class="basic-info">1. Basic: "The screen was broken. The battery was dead."</div>
+                <select data-ans="notonly">
+                    <option value="">Choose the best structure...</option>
+                    <option value="and">The screen was broken and the battery was dead.</option>
+                    <option value="notonly">Not only was the screen broken, but the battery was also dead.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">2. Basic: "I opened the box. I saw the damage."</div>
+                <select data-ans="participle">
+                    <option value="">Choose the best structure...</option>
+                    <option value="participle">Upon opening the box, I immediately saw the damage.</option>
+                    <option value="when">When I opened the box I saw the damage.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">3. Basic: "You must send a replacement. Otherwise I will contact my lawyer."</div>
+                <select data-ans="unless">
+                    <option value="">Choose the best structure...</option>
+                    <option value="unless">Unless you send a replacement, I will be forced to contact my lawyer.</option>
+                    <option value="if">If you don't send a replacement I contact my lawyer.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">4. Basic: "The advertisement promised high quality. The product is cheap plastic."</div>
+                <select data-ans="although">
+                    <option value="">Choose the best structure...</option>
+                    <option value="but">The ad promised high quality but it is cheap plastic.</option>
+                    <option value="although">Although the advertisement promised high quality, the product is made of cheap plastic.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">5. Basic: "The delivery was late. The package was also damaged."</div>
+                <select data-ans="addition">
+                    <option value="">Choose the best structure...</option>
+                    <option value="addition">In addition to the late delivery, the package was severely damaged.</option>
+                    <option value="and">The delivery was late and the package was damaged.</option>
+                </select>
+            </div>
+            <div class="combiner-item">
+                <div class="basic-info">6. Basic: "I am very disappointed. I have been a loyal customer for years."</div>
+                <select data-ans="even">
+                    <option value="">Choose the best structure...</option>
+                    <option value="but">I am disappointed but I have been a loyal customer.</option>
+                    <option value="even">I am extremely disappointed, even though I have been a loyal customer for years.</option>
+                </select>
+            </div>
+        </div>
+        <button class="btn-check" onclick="checkCombiner()">Check Grammar</button>
+        <div id="combinerFeedback" style="margin-top:10px; font-weight:600;"></div>
+    </div>
+
+    <div class="section-box">
+        <h2>6. Final Exam Simulation</h2>
+        <p>Write a complete formal email of complaint on paper. Use at least 200 words.</p>
+        
+        <div class="exam-prompt">
+            <strong>Task: Damaged Goods (Backpack)</strong><br>
+            You ordered an expensive outdoor backpack for a hiking trip from "Mountain Gear Online". When the package arrived, you were very disappointed. Write an e-mail of complaint to the customer service. Include:
+            <ul>
+                <li>Why you ordered the backpack (your plans)</li>
+                <li>What exactly was wrong with the delivery and the product</li>
+                <li>Why this is a big problem for you right now</li>
+                <li>What you expect the company to do (refund/replacement)</li>
+            </ul>
+        </div>
+
+        <div class="checklist">
+            <strong>Checklist (Before you check the solution!):</strong>
+            <label><input type="checkbox" id="c1"> Minimum 200 words.</label>
+            <label><input type="checkbox" id="c2"> Formal opening ("Dear Sir or Madam,") and closing ("Yours faithfully,").</label>
+            <label><input type="checkbox" id="c3"> No short forms (I am, did not, could not).</label>
+            <label><input type="checkbox" id="c4"> Polite tone (I would be grateful if..., I must insist...).</label>
+        </div>
+
+        <button class="btn-check" style="background-color: var(--primary);" onclick="revealSolution()">📝 I am finished! Show Model Solution</button>
+
+        <div class="solution-box" id="solBox">
+            <h3>Model Solution</h3>
+            <div style="font-style: italic; color: #333;">
+                "Dear Sir or Madam,<br><br>
+                I am writing to complain about an outdoor backpack which I ordered from your online shop last week. I had ordered the 'Summit Pro 50L' because I am going on a two-week hiking trip to the Alps next Monday and I needed a reliable and waterproof bag.<br><br>
+                Unfortunately, the delivery was highly disappointing. Firstly, the package arrived three days late. Secondly, when I opened the box, I immediately realized that the backpack was damaged. Not only was the main zipper completely broken, but there was also a large tear in the waterproof material at the bottom.<br><br>
+                As you can imagine, I am extremely upset about this situation. Since my hiking trip starts in just a few days, this is a massive problem for me. I cannot use a torn backpack in the mountains, and I do not have the time to go to a local store to buy a new one.<br><br>
+                I am returning the damaged goods to you today. Due to the urgency of the situation, I must insist on a full refund of my money immediately so I can quickly purchase an alternative. Furthermore, I expect an explanation for sending a damaged product.<br><br>
+                I look forward to hearing from you promptly.<br><br>
+                Yours faithfully,<br>
+                Alex Turner"
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 2. TONE CHECK LOGIC ---
+        function checkTone(btn, isCorrect) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.tone-btn').forEach(b => {
+                b.classList.remove('selected-correct', 'selected-wrong');
+                b.style.pointerEvents = 'none'; 
+            });
+            if(isCorrect) {
+                btn.classList.add('selected-correct');
+            } else {
+                btn.classList.add('selected-wrong');
+                parent.querySelector('.tone-btn[onclick*="true"]').classList.add('selected-correct');
+            }
+        }
+
+        // --- 3. DEMAND BUILDER LOGIC ---
+        const requests = [
+            { hint: "Ask them to replace the item.", target: "I would be grateful if you could replace the damaged item", words: ["grateful", "could", "I", "item", "would", "be", "if", "you", "replace", "the", "damaged"] },
+            { hint: "Demand your money back.", target: "I must insist on a full refund of my money", words: ["insist", "refund", "full", "money", "I", "must", "on", "a", "of", "my"] },
+            { hint: "Ask them to investigate the problem.", target: "Will you please look into this matter as soon as possible", words: ["please", "look", "matter", "as", "Will", "you", "into", "this", "soon", "as", "possible"] },
+            { hint: "Demand an explanation.", target: "I feel that there must be an explanation for this situation", words: ["feel", "there", "explanation", "this", "I", "that", "must", "be", "an", "for", "situation"] },
+            { hint: "Say you are sending it back.", target: "I am returning the damaged goods and expect a prompt reply", words: ["returning", "damaged", "expect", "reply", "I", "am", "the", "goods", "and", "a", "prompt"] },
+            { hint: "Ask for a replacement without delay.", target: "Please send me a replacement without any further delay", words: ["send", "without", "delay", "further", "me", "Please", "a", "any", "replacement"] },
+            { hint: "Demand an appropriate refund.", target: "I expect your company to consider an appropriate refund", words: ["company", "consider", "an", "refund", "expect", "your", "to", "I", "appropriate"] },
+            { hint: "Ask how to return the product.", target: "Could you please inform me how to return the faulty product", words: ["inform", "how", "return", "faulty", "product", "me", "to", "Could", "you", "please", "the"] }
+        ];
+        
+        let currentReqIndex = 0;
+        let currentReqBuild = [];
+
+        function loadRequest(index) {
+            const req = requests[index];
+            currentReqBuild = [];
+            
+            document.getElementById('reqHint').innerText = "Goal: " + req.hint;
+            document.getElementById('reqDrop').innerText = "";
+            document.getElementById('reqFeedback').innerText = "";
+            document.getElementById('reqProgress').innerText = `Sentence ${index + 1} of ${requests.length}`;
+            
+            const pool = document.getElementById('reqPool');
+            pool.innerHTML = "";
+            
+            let words = [...req.words].sort(() => Math.random() - 0.5);
+            
+            words.forEach(w => {
+                const span = document.createElement('div');
+                span.className = 'word-chip';
+                span.innerText = w;
+                span.onclick = () => {
+                    if(!span.classList.contains('used')) {
+                        currentReqBuild.push(w);
+                        span.classList.add('used');
+                        document.getElementById('reqDrop').innerText = currentReqBuild.join(" ");
+                    }
+                };
+                pool.appendChild(span);
+            });
+        }
+
+        function checkRequest() {
+            const fb = document.getElementById('reqFeedback');
+            const target = requests[currentReqIndex].target.toLowerCase();
+            const current = document.getElementById('reqDrop').innerText.trim().toLowerCase();
+            
+            if(current === target) {
+                fb.innerText = "🎉 Excellent! Polite and clear.";
+                fb.style.color = "var(--success)";
+            } else {
+                fb.innerText = "❌ Not quite right. Please reset and try again.";
+                fb.style.color = "var(--danger)";
+            }
+        }
+
+        function resetRequest() {
+            currentReqBuild = [];
+            document.getElementById('reqDrop').innerText = "";
+            document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('used'));
+            document.getElementById('reqFeedback').innerText = "";
+        }
+
+        function nextRequest() {
+            currentReqIndex++;
+            if (currentReqIndex >= requests.length) { currentReqIndex = 0; }
+            loadRequest(currentReqIndex);
+        }
+
+        // --- 4. SPOT THE ERROR LOGIC ---
+        let errorsFound = 0;
+        function editErr(span, correctAnswersString) {
+            if (span.classList.contains('fixed')) return;
+            
+            const originalText = span.innerText;
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = originalText;
+            input.className = 'err-input-inline';
+            
+            input.onblur = () => verifyErr(input, span, correctAnswersString, originalText);
+            input.onkeypress = (e) => { if(e.key === 'Enter') input.blur(); };
+
+            span.replaceWith(input);
+            input.focus();
+            input.select();
+        }
+
+        function verifyErr(input, span, correctAnswersString, oldWord) {
+            const val = input.value.trim().toLowerCase();
+            const correctOptions = correctAnswersString.split('|').map(ans => ans.toLowerCase());
+
+            if(correctOptions.includes(val)) {
+                span.innerText = correctOptions[0]; 
+                span.className = 'err fixed';
+                span.onclick = null; 
+                input.replaceWith(span);
+                
+                errorsFound++;
+                document.getElementById('errorCounter').innerText = `Errors found: ${errorsFound} / 10`;
+                if(errorsFound === 10) document.getElementById('errorCounter').innerText += " - Fantastic! Perfect formal tone achieved.";
+            } else {
+                span.innerText = input.value || oldWord;
+                span.className = 'err';
+                input.replaceWith(span);
+            }
+        }
+
+        // --- 5. COMBINER LOGIC ---
+        function checkCombiner() {
+            const selects = document.querySelectorAll('#combinerList select');
+            let correct = 0;
+            selects.forEach(s => {
+                if(s.value === s.dataset.ans) { s.className = 'correct'; correct++; }
+                else if(s.value !== "") { s.className = 'incorrect'; }
+            });
+            const fb = document.getElementById('combinerFeedback');
+            fb.innerText = `Grammar Boost: ${correct} / 6 correct.`;
+            fb.style.color = correct === 6 ? "var(--success)" : "var(--danger)";
+        }
+
+        // --- 6. EXAM LOGIC ---
+        function revealSolution() {
+            if(!document.getElementById('c1').checked || !document.getElementById('c3').checked) { 
+                alert("Please write your text first and check the essential boxes (length & no short forms)!"); 
+                return; 
+            }
+            document.getElementById('solBox').style.display = 'block';
+        }
+
+        // AUTO-LOAD FIX
+        window.onload = function() {
+            loadRequest(0);
+        };
+    </script>
+</body>
+</html>

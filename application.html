@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Master Class - B1+</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #1e3c72;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --light: #f0f4f8;
+            --dark: #2c3e50;
+            --apply: #9b59b6; 
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--light);
+        }
+
+        header {
+            background: linear-gradient(135deg, #8e44ad 0%, #9b59b6 100%);
+            color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+        .back-btn:hover { background: white; color: var(--apply); }
+
+        .section-box {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border-top: 5px solid var(--apply);
+        }
+
+        h2 { color: var(--dark); margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        /* 1. PHRASE BANK */
+        .phrase-bank { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; }
+        .phrase-cat { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #e1e8ed; }
+        .phrase-cat strong { color: var(--apply); display: block; margin-bottom: 5px; }
+        .phrase-cat ul { padding-left: 20px; margin: 0; font-size: 0.95rem; }
+
+        /* 2. ADVANCED FORMAL TONE CHECK */
+        .tone-item { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e1e8ed; margin-bottom: 15px; }
+        .tone-item p { margin: 0 0 10px 0; font-weight: 600; color: #7f8c8d; font-size: 0.95rem; }
+        .tone-options { display: flex; gap: 10px; flex-wrap: wrap; }
+        .tone-btn { flex: 1; min-width: 250px; padding: 12px; border: 2px solid #cbd5e1; border-radius: 6px; background: white; cursor: pointer; transition: 0.3s; font-family: inherit; font-size: 0.95rem; text-align: left; }
+        .tone-btn:hover { border-color: var(--apply); }
+        .tone-btn.selected-correct { border-color: var(--success); background-color: #eafaf1; font-weight: 600; }
+        .tone-btn.selected-wrong { border-color: var(--danger); background-color: #fceeee; }
+
+        /* 3. REQUEST BUILDER */
+        .request-area { background: #fafafa; padding: 20px; border-radius: 8px; margin-top: 15px; border: 1px solid #e1e8ed; }
+        #reqHint { font-weight: 600; margin-bottom: 15px; color: var(--dark); font-size: 1.1rem; }
+        .drop-area { border-bottom: 2px dashed var(--apply); padding: 10px; min-height: 35px; margin-bottom: 20px; font-weight: 600; color: var(--primary); font-size: 1.1rem; text-align: center; }
+        .word-pool { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 60px; }
+        .word-chip { background: #e1e8ed; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 1rem; transition: 0.2s; user-select: none; }
+        .word-chip:hover { background: #d1d8dd; }
+        .word-chip.used { opacity: 0.3; cursor: default; pointer-events: none; }
+        
+        .req-controls { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+        #reqProgress { text-align: center; margin-top: 10px; font-weight: 600; color: #7f8c8d; }
+
+        /* 4. EXAM SIMULATION */
+        .exam-prompt { background: #f3e5f5; padding: 20px; border-radius: 8px; border-left: 5px solid var(--apply); margin-bottom: 20px; font-size: 1.05rem; }
+        .checklist { background: #f8f9fa; padding: 15px; border-radius: 8px; border: 1px solid #ddd; margin: 20px 0; }
+        .checklist label { display: block; margin-bottom: 10px; cursor: pointer; font-weight: 500; }
+        .checklist input[type="checkbox"] { margin-right: 10px; transform: scale(1.2); }
+        .solution-box { display: none; margin-top: 20px; background: #eafaf1; border: 2px solid var(--success); padding: 20px; border-radius: 8px; animation: fadeIn 0.5s ease; }
+
+        .btn-check { padding: 12px 25px; background: var(--apply); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 1rem; }
+        .btn-check:hover { background: #8e44ad; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1 style="margin: 0;">Letter of Application Training</h1>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">Master formal English and polite requests for your B1+ exam.</p>
+        </div>
+        <a href="index.html" class="back-btn">⬅ Back to Hub</a>
+    </header>
+
+    <div class="section-box">
+        <h2>1. Application Phrase Bank</h2>
+        <p>A formal letter needs formal language. Avoid short forms (e.g., use "I am" instead of "I'm") and everyday slang.</p>
+        <div class="phrase-bank">
+            <div class="phrase-cat">
+                <strong>Opening & Reason</strong>
+                <ul>
+                    <li>Dear Sir or Madam,</li>
+                    <li>I am writing to apply for...</li>
+                    <li>I saw your advertisement in...</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Experience & Qualities</strong>
+                <ul>
+                    <li>I have already gained experience in...</li>
+                    <li>I consider myself to be reliable...</li>
+                    <li>I am a dedicated person who...</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Asking Questions</strong>
+                <ul>
+                    <li>I would be grateful if you could...</li>
+                    <li>I would like to inquire about...</li>
+                    <li>Could you please inform me...</li>
+                </ul>
+            </div>
+            <div class="phrase-cat">
+                <strong>Ending</strong>
+                <ul>
+                    <li>I look forward to hearing from you.</li>
+                    <li>Thank you for considering my application.</li>
+                    <li>Yours faithfully, (if name is unknown)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2>2. Advanced Formal Tone Check</h2>
+        <p>In a job application, you must sound professional. Phrasal verbs and simple words often sound too informal. <strong>Click the best B1+ formal option!</strong></p>
+        
+        <div class="tone-item">
+            <p>1. How do you say you want the job?</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, false)">I want to get the job as a lighting assistant.</button>
+                <button class="tone-btn" onclick="checkTone(this, true)">I am writing to apply for the position of lighting assistant.</button>
+            </div>
+        </div>
+
+        <div class="tone-item">
+            <p>2. How do you describe your past work?</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, true)">I have already gained extensive experience in this field.</button>
+                <button class="tone-btn" onclick="checkTone(this, false)">I've done a lot of stuff like this before.</button>
+            </div>
+        </div>
+
+        <div class="tone-item">
+            <p>3. How do you talk about your skills?</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, false)">I'm really good at fixing technical problems.</button>
+                <button class="tone-btn" onclick="checkTone(this, true)">I possess excellent technical problem-solving skills.</button>
+            </div>
+        </div>
+
+        <div class="tone-item">
+            <p>4. How do you mention your CV/Resume?</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, true)">Please find my CV attached to this e-mail.</button>
+                <button class="tone-btn" onclick="checkTone(this, false)">I have put my CV in the attachment for you.</button>
+            </div>
+        </div>
+
+        <div class="tone-item">
+            <p>5. How do you ask a question about the job?</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, false)">Tell me more about the working hours, please.</button>
+                <button class="tone-btn" onclick="checkTone(this, true)">I would appreciate further information regarding the working hours.</button>
+            </div>
+        </div>
+
+        <div class="tone-item">
+            <p>6. How do you end the letter professionally?</p>
+            <div class="tone-options">
+                <button class="tone-btn" onclick="checkTone(this, true)">I look forward to receiving your reply.</button>
+                <button class="tone-btn" onclick="checkTone(this, false)">I can't wait to hear back from you soon.</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2>3. The Polite Request Builder</h2>
+        <p>In applications, you often have to ask for organizational details (hours, dates, etc.). Build polite, indirect questions by clicking the words in the correct order.</p>
+        
+        <div class="request-area">
+            <div id="reqHint">Goal: Ask about the duration...</div>
+            <div class="drop-area" id="reqDrop"></div>
+            <div class="word-pool" id="reqPool">
+                </div>
+            
+            <div id="reqFeedback" style="margin-top:15px; font-weight:600; text-align: center; min-height: 25px;"></div>
+            
+            <div class="req-controls">
+                <button class="btn-check" onclick="checkRequest()">Check Sentence</button>
+                <button class="btn-check" style="background:#7f8c8d;" onclick="resetRequest()">Reset Words</button>
+                <button class="btn-check" style="background:var(--primary);" onclick="nextRequest()">Next Request ➔</button>
+            </div>
+            <div id="reqProgress">Sentence 1 of 8</div>
+        </div>
+    </div>
+
+    <div class="section-box">
+        <h2>4. Final Exam Simulation</h2>
+        <p>Write a complete letter on paper. Use at least 200 words.</p>
+        
+        <div class="exam-prompt">
+            <strong>Task: Apprenticeship at a Concert Hall</strong><br>
+            A concert hall in your town is looking for a new member for the lighting team. You want to apply for an apprenticeship. Include:
+            <ul>
+                <li>Your reasons why this is your dream job</li>
+                <li>Your general work experience so far</li>
+                <li>Your personal qualities (e.g., reliable, quick learner)</li>
+                <li>Questions about the apprenticeship (duration, working hours)</li>
+            </ul>
+        </div>
+
+        <div class="checklist">
+            <strong>Checklist (Before you reveal the solution!):</strong>
+            <label><input type="checkbox" id="c1"> My text is about 200 words long.</label>
+            <label><input type="checkbox" id="c2"> I used a formal greeting and closing (Dear Sir/Madam -> Yours faithfully).</label>
+            <label><input type="checkbox" id="c3"> I used no short forms (I have, NOT I've) and avoided slang.</label>
+            <label><input type="checkbox" id="c4"> I wrote at least 3 sentences for each of the 4 bullet points.</label>
+        </div>
+
+        <button class="btn-check" style="background-color: var(--primary);" onclick="revealSolution()">📝 I am finished! Show Model Solution</button>
+
+        <div class="solution-box" id="solBox">
+            <h3>Model Solution</h3>
+            <div style="font-style: italic; color: #333;">
+                "Dear Sir or Madam,<br><br>
+                I am writing to apply for the apprenticeship position within the lighting team at your concert hall, which I saw advertised on your website. Working with lighting is my absolute dream job because it perfectly combines my passion for music and modern technology. Furthermore, I enjoy working in a dynamic and creative environment.<br><br>
+                Although I have not yet had formal work experience in a professional concert hall, I have already gained extensive experience through volunteering at local community events. For instance, I helped set up the stage equipment and the lighting for various school presentations and our annual summer festival.<br><br>
+                In addition, I consider myself to be a very reliable and dedicated person. Whenever there is a technical problem, I stay calm and try to find a solution. Therefore, I believe my quick learning ability would be very useful for this role.<br><br>
+                Finally, I would be grateful if you could provide more details regarding the organisational aspects. I would like to know the typical duration of the programme and the exact working hours during the week.<br><br>
+                I look forward to hearing from you soon.<br><br>
+                Yours faithfully,<br>
+                Max Schmidt"
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 2. TONE CHECK LOGIC ---
+        function checkTone(btn, isCorrect) {
+            const parent = btn.parentElement;
+            parent.querySelectorAll('.tone-btn').forEach(b => {
+                b.classList.remove('selected-correct', 'selected-wrong');
+                b.style.pointerEvents = 'none'; // Lock after click
+            });
+            if(isCorrect) {
+                btn.classList.add('selected-correct');
+            } else {
+                btn.classList.add('selected-wrong');
+                // Highlight the correct one automatically
+                parent.querySelector('.tone-btn[onclick*="true"]').classList.add('selected-correct');
+            }
+        }
+
+        // --- 3. REQUEST BUILDER LOGIC ---
+        const requests = [
+            { hint: "Ask them to send you further details.", target: "I would be grateful if you could send me further details", words: ["grateful", "could", "I", "details", "would", "be", "if", "you", "send", "me", "further"] },
+            { hint: "Inquire about the exact working hours.", target: "I would like to inquire about the exact working hours", words: ["like", "about", "exact", "working", "I", "to", "hours", "inquire", "would", "the"] },
+            { hint: "Ask when the interview will take place.", target: "Could you please let me know when the interview will take place", words: ["please", "know", "interview", "take", "Could", "let", "will", "when", "the", "place", "you", "me"] },
+            { hint: "Ask if accommodation is included in the programme.", target: "I was wondering if accommodation is included in the programme", words: ["wondering", "included", "accommodation", "was", "the", "programme", "is", "I", "if", "in"] },
+            { hint: "Ask for more information about the team.", target: "Could you kindly provide more information about the team", words: ["kindly", "provide", "about", "team", "more", "Could", "you", "the", "information"] },
+            { hint: "Ask to confirm the starting date.", target: "I would appreciate it if you could confirm the starting date", words: ["appreciate", "could", "confirm", "starting", "would", "it", "if", "date", "I", "you", "the"] },
+            { hint: "Ask what the next steps are.", target: "Please let me know what the next steps in the process are", words: ["know", "steps", "next", "process", "what", "are", "let", "the", "in", "Please", "me", "the"] },
+            { hint: "Ask if an online interview is possible.", target: "Would it be possible to arrange an online interview", words: ["possible", "arrange", "online", "Would", "interview", "it", "to", "be", "an"] }
+        ];
+        
+        let currentReqIndex = 0;
+        let currentReqBuild = [];
+
+        function loadRequest(index) {
+            const req = requests[index];
+            currentReqBuild = [];
+            
+            document.getElementById('reqHint').innerText = "Goal: " + req.hint;
+            document.getElementById('reqDrop').innerText = "";
+            document.getElementById('reqFeedback').innerText = "";
+            document.getElementById('reqProgress').innerText = `Sentence ${index + 1} of ${requests.length}`;
+            
+            const pool = document.getElementById('reqPool');
+            pool.innerHTML = "";
+            
+            // Shuffle words
+            let words = [...req.words].sort(() => Math.random() - 0.5);
+            
+            words.forEach(w => {
+                const span = document.createElement('div');
+                span.className = 'word-chip';
+                span.innerText = w;
+                span.onclick = () => {
+                    if(!span.classList.contains('used')) {
+                        currentReqBuild.push(w);
+                        span.classList.add('used');
+                        document.getElementById('reqDrop').innerText = currentReqBuild.join(" ");
+                    }
+                };
+                pool.appendChild(span);
+            });
+        }
+
+        function checkRequest() {
+            const fb = document.getElementById('reqFeedback');
+            const target = requests[currentReqIndex].target.toLowerCase();
+            const current = document.getElementById('reqDrop').innerText.toLowerCase();
+            
+            if(current === target) {
+                fb.innerText = "🎉 Excellent! Perfect formal structure.";
+                fb.style.color = "var(--success)";
+            } else {
+                fb.innerText = "❌ Not quite right. Please reset and try again.";
+                fb.style.color = "var(--danger)";
+            }
+        }
+
+        function resetRequest() {
+            currentReqBuild = [];
+            document.getElementById('reqDrop').innerText = "";
+            document.querySelectorAll('.word-chip').forEach(c => c.classList.remove('used'));
+            document.getElementById('reqFeedback').innerText = "";
+        }
+
+        function nextRequest() {
+            currentReqIndex++;
+            if (currentReqIndex >= requests.length) {
+                currentReqIndex = 0; // Loop back to the first one
+            }
+            loadRequest(currentReqIndex);
+        }
+
+        // --- 4. EXAM LOGIC ---
+        function revealSolution() {
+            if(!document.getElementById('c1').checked || !document.getElementById('c4').checked) { 
+                alert("Please write your text first and check the essential boxes on the checklist!"); 
+                return; 
+            }
+            document.getElementById('solBox').style.display = 'block';
+        }
+
+        // Initialize first request on load
+        loadRequest(0);
+    </script>
+</body>
+</html>

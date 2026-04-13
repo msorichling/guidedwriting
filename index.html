@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guided Writing Master - Version 7</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        :root {
+            --primary: #1e3c72;
+            --secondary: #3498db;
+            --success: #2ecc71;
+            --danger: #e74c3c;
+            --light: #f0f4f8;
+            --dark: #2c3e50;
+            --accent: #9b59b6;
+            --warning: #f1c40f;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: var(--light);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #2a5298 100%);
+            color: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .progress-wrapper { text-align: right; }
+        .progress-container {
+            width: 220px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .progress-bar {
+            height: 12px;
+            width: 0%;
+            background: var(--success);
+            transition: width 0.5s ease-in-out;
+        }
+
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn {
+            padding: 10px 18px;
+            background: #e1e8ed;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+            font-size: 0.95rem;
+        }
+        .tab-btn.active { background: var(--secondary); color: #fff; }
+
+        .tab-content {
+            display: none;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Table Styles */
+        .table-container { overflow-x: auto; margin-top: 15px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e1e8ed; font-size: 0.9rem; }
+        th { background: #f8fafc; }
+        .complex-col { color: var(--secondary); font-weight: 600; }
+        .grammar-col { color: var(--accent); font-weight: 600; }
+
+        /* FLASHCARD STYLES - FIXED OVERLAP */
+        .flashcard-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        /* The wrapper fixes the height issue for 3D transforms */
+        .flashcard-wrapper {
+            width: 350px;
+            height: 220px;
+            perspective: 1000px;
+            margin-bottom: 30px; 
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .flashcard.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            padding: 20px;
+            text-align: center;
+            background: white;
+            border: 2px solid var(--secondary);
+        }
+
+        .card-back { background: var(--secondary); color: white; transform: rotateY(180deg); }
+
+        .card-label { font-size: 0.8rem; text-transform: uppercase; margin-bottom: 10px; opacity: 0.7; }
+        .card-main { font-size: 1.4rem; font-weight: 600; }
+
+        .card-controls { display: flex; gap: 15px; }
+        .control-btn { padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; color: white; transition: 0.2s; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .btn-yes { background: var(--success); }
+        .btn-yes:hover { background: #27ae60; }
+        .btn-no { background: var(--danger); }
+        .btn-no:hover { background: #c0392b; }
+
+        /* Exercise Styles */
+        .level-switcher { background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 10px; }
+        .level-btn { padding: 8px 15px; border: 2px solid var(--secondary); background: transparent; color: var(--secondary); border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .level-btn.active { background: var(--secondary); color: white; }
+        .exercise-text { font-size: 1.1rem; line-height: 2.2; background: #fafafa; padding: 20px; border-radius: 8px; border-left: 5px solid var(--secondary); }
+        input[type="text"], select { padding: 5px 10px; border-radius: 6px; border: 2px solid #cbd5e1; outline: none; font-family: 'Poppins', sans-serif;}
+        .correct { border-color: var(--success) !important; background-color: #eafaf1; }
+        .incorrect { border-color: var(--danger) !important; background-color: #fceeee; }
+        .btn-check { margin-top: 25px; padding: 12px 30px; background: var(--success); color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; }
+
+        /* Genre Navigation Styles */
+        .genre-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 25px; }
+        .genre-card { display: flex; align-items: center; padding: 20px; background: #fff; border: 2px solid #e1e8ed; border-radius: 12px; text-decoration: none; color: var(--dark); font-weight: 600; font-size: 1.1rem; transition: all 0.3s ease; box-shadow: 0 4px 6px rgba(0,0,0,0.02); }
+        .genre-card:hover { border-color: var(--accent); transform: translateY(-5px); box-shadow: 0 10px 20px rgba(155, 89, 182, 0.15); color: var(--accent); }
+        .genre-icon { font-size: 2rem; margin-right: 15px; }
+
+        /* Grammar Joker Cards */
+        .joker-box { border: 1px solid #e1e8ed; border-radius: 8px; padding: 15px; margin-bottom: 15px; background: #fff; border-left: 4px solid var(--accent); }
+        .joker-header { font-weight: 600; color: var(--accent); margin-bottom: 5px; font-size: 0.9rem; text-transform: uppercase; }
+        .joker-basic { font-size: 0.9rem; color: #7f8c8d; text-decoration: line-through; margin-bottom: 10px; }
+        .joker-target { font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>Guided Writing Master</h1>
+            <p style="margin:0; opacity:0.8;">Realschule Bayern - Klasse 10 (B1+)</p>
+        </div>
+        <div class="progress-wrapper">
+            <div>Gesamtfortschritt: <span id="progressText">0%</span></div>
+            <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+    </header>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('genres')">🚀 Formate (Start)</button>
+        <button class="tab-btn" onclick="switchTab('wissen')">🔗 Linking Devices</button>
+        <button class="tab-btn" onclick="switchTab('grammar')">🧠 Grammatik-Booster</button>
+        <button class="tab-btn" onclick="switchTab('cards')">🗂️ Flashcards</button>
+        <button class="tab-btn" onclick="switchTab('uebung')">✍️ Text-Training</button>
+    </div>
+
+    <div id="genres" class="tab-content active">
+        <h2>Prüfungsformate (Guided Writing)</h2>
+        <p>Wähle ein Textformat, das du trainieren möchtest. Mit einem Klick gelangst du in den speziellen Trainingsraum für dieses Genre.</p>
+        
+        <div class="genre-grid">
+            <a href="complaint.html" class="genre-card"><span class="genre-icon">😠</span>Letter / E-mail of complaint</a>
+            <a href="application.html" class="genre-card"><span class="genre-icon">📄</span>Letter / E-mail of application</a>
+            <a href="review.html" class="genre-card"><span class="genre-icon">⭐</span>Online review</a>
+            <a href="article.html" class="genre-card"><span class="genre-icon">📰</span>Article (News / Homepage)</a>
+            <a href="blog.html" class="genre-card"><span class="genre-icon">💻</span>Blog entry / Travel blog</a>
+            <a href="personal.html" class="genre-card"><span class="genre-icon">✉️</span>Personal e-mail</a>
+        </div>
+    </div>
+
+    <div id="wissen" class="tab-content">
+        <h2>Linking Devices Reference</h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>Zweck</th><th>Basic</th><th class="complex-col">Complex (B1+)</th></tr>
+                </thead>
+                <tbody id="fullTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="grammar" class="tab-content">
+        <h2>Grammatik-Booster: Die "Joker-Sätze"</h2>
+        <p>Lerne diese universellen Satzstrukturen auswendig. Du kannst sie in fast jedem Format (Complaint, Review, Blog) einbauen, um deine Grammatiknote massiv zu verbessern.</p>
+        
+        <div id="grammarExerciseArea">
+            </div>
+
+        <button class="btn-check" style="background-color: var(--accent);" onclick="checkGrammarAnswers()">Joker-Sätze prüfen</button>
+        <div id="grammarFeedback" style="margin-top: 15px; font-weight: 600;"></div>
+
+        <hr style="margin: 30px 0; border: none; border-top: 1px solid #eee;">
+        
+        <h3>Grammar Structures Reference (PDF)</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr><th>Thema</th><th>Simple</th><th class="grammar-col">Complex (Target)</th></tr>
+                </thead>
+                <tbody id="grammarTableBody">
+                    <tr><td><strong>Tenses</strong></td><td>simple present, past, imperative, going-to</td><td class="grammar-col">present perfect (prog.), past perfect (prog.)</td></tr>
+                    <tr><td><strong>Sentences</strong></td><td>basic, affirmative, negative</td><td class="grammar-col">complex, relative clauses, conditionals (if)</td></tr>
+                    <tr><td><strong>Voice & Forms</strong></td><td>-</td><td class="grammar-col">passive, comparatives, gerunds, participles</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="cards" class="tab-content">
+        <h2>Flashcard Trainer</h2>
+        <p>Übersetze den deutschen Begriff direkt in anspruchsvolle (Complex) englische Strukturen. Klicke auf die Karte für die Lösung.</p>
+        
+        <div class="flashcard-area">
+            <div class="flashcard-wrapper">
+                <div class="flashcard" id="card" onclick="this.classList.toggle('flipped')">
+                    <div class="card-face card-front">
+                        <div class="card-label">Deutsch</div>
+                        <div class="card-main" id="cardFrontText">Begriff</div>
+                        <div style="margin-top: 20px; font-size: 0.8rem; color: #999;">(Klicken zum Drehen)</div>
+                    </div>
+                    <div class="card-face card-back">
+                        <div class="card-label">Complex Targets (Englisch)</div>
+                        <div class="card-main" id="cardBackText">Solution</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-controls" id="cardControls">
+                <button class="control-btn btn-no" onclick="markCard(false)">Nicht gewusst ❌</button>
+                <button class="control-btn btn-yes" onclick="markCard(true)">Gewusst ✅</button>
+            </div>
+            
+            <div id="cardStatus" style="margin-top: 20px; font-weight: 600; text-align: center;">Karte 1 von X</div>
+        </div>
+    </div>
+
+    <div id="uebung" class="tab-content">
+        <h2>Review Transformer</h2>
+        <div class="level-switcher">
+            <button class="level-btn active" onclick="setLevel(1)">Level 1</button>
+            <button class="level-btn" onclick="setLevel(2)">Level 2</button>
+            <button class="level-btn" onclick="setLevel(3)">Level 3</button>
+        </div>
+        <div class="exercise-text" id="exerciseArea"></div>
+        <button class="btn-check" onclick="checkAnswers()">Prüfen & Speichern</button>
+        <div id="feedback" style="margin-top: 15px; font-weight: 600;"></div>
+    </div>
+
+    <script>
+        const tableData = [
+            { p: "Time", b: "before, then", c: "afterwards, as soon as, meanwhile, until, at the same time" },
+            { p: "Sequence", b: "next, after", c: "firstly, secondly, finally, at the end" },
+            { p: "Addition", b: "and, also", c: "furthermore, moreover, in addition, besides, not only... but also" },
+            { p: "Cause/Reason", b: "because", c: "as, since, due to, therefore, this is why" },
+            { p: "Illustration", b: "for example", c: "for instance, such as, namely" },
+            { p: "Paraphrase", b: "this/that is", c: "in other words, that is to say" },
+            { p: "Contrast", b: "but", c: "although, even though, however, whereas, in contrast, neither... nor" },
+            { p: "Comparison", b: "just like", c: "in comparison, similarly, likewise" },
+            { p: "Concession", b: "of course", c: "naturally, yet, still, nevertheless" },
+            { p: "Result", b: "so", c: "as a result, therefore, consequently" },
+            { p: "Conclusion", b: "so", c: "all in all, on the whole, to sum up, in conclusion" }
+        ];
+
+        const flashcardData = [
+            { de: "danach / später", en: "afterwards" },
+            { de: "sobald", en: "as soon as" },
+            { de: "währenddessen", en: "meanwhile" },
+            { de: "erstens / zweitens / drittens", en: "firstly, secondly, thirdly" },
+            { de: "außerdem / darüber hinaus", en: "furthermore, moreover, in addition, besides" },
+            { de: "nicht nur ... sondern auch", en: "not only ... but also" },
+            { de: "weil / da", en: "as, since, due to, for this reason" },
+            { de: "deshalb / daher", en: "therefore, as a result, consequently" },
+            { de: "zum Beispiel", en: "for instance, such as" },
+            { de: "mit anderen Worten", en: "in other words, that is to say" },
+            { de: "obwohl", en: "although, even though" },
+            { de: "jedoch / hingegen", en: "however, whereas, in contrast" }
+        ];
+
+        // Die neuen Joker-Sätze für die Grammatik-Sektion
+        const grammarJokers = [
+            { 
+                topic: "Participle Construction (Starten eines Briefes)", 
+                basic: "I read your advertisement and then I decided to write.",
+                pre: "", ans: "Having read", alt: ["Reading"], post: " your advertisement, I decided to write this email."
+            },
+            { 
+                topic: "Present Perfect (Interesse ausdrücken)", 
+                basic: "I am interested in your products.",
+                pre: "I ", ans: "have always been", alt: ["'ve always been"], post: " interested in your products."
+            },
+            { 
+                topic: "Passive Voice (Problemlösung/Review)", 
+                basic: "You can solve this problem easily.",
+                pre: "This problem ", ans: "can be solved", alt: [], post: " easily."
+            },
+            { 
+                topic: "Conditional Type 2 (Tipps geben)", 
+                basic: "I advise you to buy this.",
+                pre: "If I were you, I ", ans: "would buy", alt: ["'d buy"], post: " this device."
+            },
+            { 
+                topic: "Relative Clause (Zusatzinfos)", 
+                basic: "The phone is broken. I bought it yesterday.",
+                pre: "The phone, ", ans: "which", alt: ["that"], post: " I bought yesterday, is already broken."
+            }
+        ];
+
+        const gaps = [
+            { pre: "I bought the Superphone 3. ", ans: "Furthermore", alt: ["Moreover", "In addition"], post: " it has a dual camera." },
+            { pre: "<br>Problems arose. ", ans: "Firstly", alt: ["To start with"], post: " the charger was missing." },
+            { pre: " ", ans: "Secondly", alt: [], post: " the battery got hot." },
+            { pre: " ", ans: "In addition", alt: ["Besides", "Moreover"], post: " Bluetooth was broken." },
+            { pre: "<br>", ans: "Of course", alt: ["Naturally"], post: " I tried to fix it." },
+            { pre: " ", ans: "As a result", alt: ["Consequently", "Therefore"], post: " they sent a new set." },
+            { pre: "<br>", ans: "Finally", alt: ["To conclude", "In conclusion"], post: " I recommend the latest version." }
+        ];
+
+        let currentCardIndex = 0;
+        let knownCards = new Set();
+        let currentLevel = 1;
+        let progress = parseInt(localStorage.getItem('engProgressV7')) || 0;
+
+        function init() {
+            const tbody = document.getElementById('fullTableBody');
+            tableData.forEach(d => { tbody.innerHTML += `<tr><td>${d.p}</td><td>${d.b}</td><td class="complex-col">${d.c}</td></tr>`; });
+            
+            flashcardData.sort(() => Math.random() - 0.5);
+            
+            updateProgressUI();
+            updateCard();
+            renderExercise();
+            renderGrammarExercise();
+        }
+
+        function switchTab(id) {
+            document.querySelectorAll('.tab-content, .tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick') === `switchTab('${id}')`);
+            if(btn) btn.classList.add('active');
+        }
+
+        // FLASHCARD LOGIC
+        function updateCard() {
+            const card = flashcardData[currentCardIndex];
+            document.getElementById('cardFrontText').innerText = card.de;
+            document.getElementById('cardBackText').innerText = card.en;
+            document.getElementById('card').classList.remove('flipped');
+            document.getElementById('cardStatus').innerText = `Karte ${currentCardIndex + 1} von ${flashcardData.length}`;
+        }
+
+        function markCard(known) {
+            if(known) knownCards.add(currentCardIndex);
+            else knownCards.delete(currentCardIndex);
+            
+            currentCardIndex = (currentCardIndex + 1) % flashcardData.length;
+            let cardProgress = Math.floor((knownCards.size / flashcardData.length) * 30); // 30% of total progress
+            updateProgress(cardProgress);
+            updateCard();
+        }
+
+        // GRAMMAR EXERCISE LOGIC
+        function renderGrammarExercise() {
+            const area = document.getElementById('grammarExerciseArea');
+            area.innerHTML = grammarJokers.map((g, i) => `
+                <div class="joker-box">
+                    <div class="joker-header">${g.topic}</div>
+                    <div class="joker-basic">Basic: "${g.basic}"</div>
+                    <div class="joker-target">
+                        Target: ${g.pre}<input type="text" id="gram${i}" placeholder="..." size="${g.ans.length + 2}">${g.post}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function checkGrammarAnswers() {
+            let correct = 0;
+            grammarJokers.forEach((g, i) => {
+                const el = document.getElementById(`gram${i}`);
+                const val = el.value.trim().toLowerCase();
+                const isRight = val === g.ans.toLowerCase() || g.alt.some(a => a.toLowerCase() === val);
+                el.className = isRight ? 'correct' : 'incorrect';
+                if(isRight) correct++;
+            });
+
+            const fb = document.getElementById('grammarFeedback');
+            if(correct === grammarJokers.length) {
+                fb.innerHTML = "🎯 Exzellent! Diese Sätze sind deine Punktegaranten in der Prüfung.";
+                fb.style.color = "var(--success)";
+                updateProgress(Math.max(progress, progress + 20)); // +20% progress
+            } else {
+                fb.innerHTML = "Noch nicht ganz! Achte auf die exakte Schreibweise (Tenses/Passive).";
+                fb.style.color = "var(--danger)";
+            }
+        }
+
+        // TEXT EXERCISE LOGIC
+        function setLevel(l) { currentLevel = l; document.querySelectorAll('.level-btn').forEach((b, i) => b.classList.toggle('active', i+1 === l)); renderExercise(); }
+
+        function renderExercise() {
+            const area = document.getElementById('exerciseArea');
+            area.innerHTML = gaps.map((g, i) => {
+                let input = currentLevel === 1 
+                    ? `<select id="g${i}"><option value="">--</option><option value="${g.ans}">${g.ans}</option><option value="But">But</option></select>`
+                    : `<input type="text" id="g${i}" placeholder="${currentLevel === 2 ? g.ans[0]+'...' : '...'}" size="10">`;
+                return g.pre + input + g.post;
+            }).join("");
+        }
+
+        function checkAnswers() {
+            let correct = 0;
+            gaps.forEach((g, i) => {
+                const el = document.getElementById(`g${i}`);
+                const val = el.value.trim().toLowerCase();
+                const isRight = val === g.ans.toLowerCase() || g.alt.some(a => a.toLowerCase() === val);
+                el.className = isRight ? 'correct' : 'incorrect';
+                if(isRight) correct++;
+            });
+
+            if(correct === gaps.length) {
+                updateProgress(progress + (currentLevel * 10)); // Up to +30% for text exercise
+                document.getElementById('feedback').innerHTML = "🌟 Perfekt!";
+                document.getElementById('feedback').style.color = "var(--success)";
+            } else {
+                document.getElementById('feedback').innerHTML = "Versuche es noch einmal.";
+                document.getElementById('feedback').style.color = "var(--danger)";
+            }
+        }
+
+        function updateProgress(val) {
+            progress = Math.min(100, Math.max(progress, val));
+            localStorage.setItem('engProgressV7', progress);
+            updateProgressUI();
+        }
+
+        function updateProgressUI() {
+            document.getElementById('progressBar').style.width = progress + "%";
+            document.getElementById('progressText').innerText = progress + "%";
+        }
+
+        init();
+    </script>
+</body>
+</html>
